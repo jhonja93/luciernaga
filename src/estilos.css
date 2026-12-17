@@ -1,0 +1,78 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  color: #e8ecff;
+  background: #070b1f;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+[hidden] { display: none !important; }
+
+.juego { position: fixed; inset: 0; touch-action: none; user-select: none; }
+#lienzo { display: block; }
+
+/* ---------- menú ---------- */
+.menu {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  width: min(560px, calc(100% - 2rem)); max-height: calc(100% - 2rem); overflow-y: auto;
+  padding: 1.75rem; border-radius: 18px;
+  background: rgb(10 15 40 / 88%); border: 1px solid rgb(159 180 255 / 22%);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 45%); backdrop-filter: blur(6px);
+  display: grid; gap: 1rem; text-align: center;
+}
+.menu h1 { margin: 0; font-size: clamp(2rem, 7vw, 2.8rem); color: #fff3b0; letter-spacing: .02em; display: flex; align-items: center; justify-content: center; gap: .6rem; }
+.chispa { width: .55em; height: .55em; border-radius: 50%; background: #d9ff5a; box-shadow: 0 0 18px 6px rgb(217 255 90 / 55%); animation: latido 1.6s ease-in-out infinite; }
+@keyframes latido { 50% { box-shadow: 0 0 26px 10px rgb(217 255 90 / 35%); } }
+.lema { margin: 0; color: #b9c3ec; line-height: 1.5; }
+
+.sombras { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; text-align: left; }
+.sombras li { padding: .6rem .7rem; border-radius: 10px; background: rgb(255 255 255 / 4%); border-left: 3px solid var(--color); font-size: .85rem; line-height: 1.35; }
+.sombras strong { color: var(--color); }
+.sombras small { display: block; color: #9aa6d6; }
+
+.opcion { display: grid; gap: .35rem; text-align: left; font-size: .9rem; color: #b9c3ec; }
+select {
+  width: 100%; padding: .55rem .6rem; border-radius: 9px; font: inherit; font-size: .9rem;
+  color: #e8ecff; background: #121a42; border: 1px solid rgb(159 180 255 / 30%);
+}
+.boton {
+  justify-self: center; padding: .75rem 2.6rem; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 1.15rem; font-weight: 700; color: #1a1d05; background: #d9ff5a;
+  box-shadow: 0 0 24px rgb(217 255 90 / 45%);
+}
+.boton:hover { background: #e6ff8a; }
+.boton:focus-visible, select:focus-visible, .botones button:focus-visible { outline: 2px solid #fff3b0; outline-offset: 2px; }
+.controles { margin: 0; font-size: .82rem; color: #9aa6d6; line-height: 1.8; }
+kbd { padding: .05rem .35rem; border-radius: 5px; background: #1b2557; border: 1px solid #2d3a7a; font-size: .78rem; color: #e8ecff; }
+
+/* ---------- panel de la IA ---------- */
+.panel-ia {
+  position: absolute; right: .75rem; bottom: 4rem; width: min(330px, calc(100% - 1.5rem));
+  padding: .8rem .9rem; border-radius: 12px; font-size: .8rem;
+  background: rgb(10 15 40 / 85%); border: 1px solid rgb(159 180 255 / 22%);
+}
+.panel-ia h2 { margin: 0 0 .5rem; font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: #9aa6d6; }
+.panel-ia ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.panel-ia li { border-left: 3px solid var(--color); padding-left: .5rem; line-height: 1.35; }
+.panel-ia strong { color: var(--color); }
+.panel-ia .modo { color: #9aa6d6; }
+.nota { margin: .6rem 0 0; color: #7d89bb; font-size: .74rem; }
+
+/* ---------- botones ---------- */
+.botones { position: absolute; right: .75rem; bottom: .75rem; display: flex; gap: .4rem; }
+.botones button {
+  width: 2.6rem; height: 2.6rem; border-radius: 50%; cursor: pointer; font-size: 1.05rem;
+  background: rgb(18 26 66 / 85%); border: 1px solid rgb(159 180 255 / 25%); color: #e8ecff;
+}
+.botones button[aria-pressed="true"] { border-color: #d9ff5a; box-shadow: 0 0 10px rgb(217 255 90 / 40%); }
+
+@media (max-width: 520px) {
+  .sombras { grid-template-columns: 1fr; }
+  .menu { padding: 1.25rem; }
+}
+
+/* En pantallas verticales sobra espacio arriba del tablero: el panel va ahí. */
+@media (orientation: portrait) {
+  .panel-ia { top: 3.6rem; bottom: auto; right: 50%; transform: translateX(50%); max-height: 30vh; overflow-y: auto; }
+}

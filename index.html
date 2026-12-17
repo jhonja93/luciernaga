@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Luciérnaga: junta las luces del jardín mientras cuatro sombras te cazan con A*, minimax y expectimax.">
+  <meta name="theme-color" content="#070b1f">
+  <title>Luciérnaga</title>
+  <link rel="icon" href="/icono.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/estilos.css">
+</head>
+<body>
+  <main class="juego" id="juego">
+    <canvas id="lienzo" aria-label="Tablero del juego"></canvas>
+
+    <section class="menu" id="menu">
+      <h1><span class="chispa" aria-hidden="true"></span>Luciérnaga</h1>
+      <p class="lema">Ilumina el jardín nocturno juntando todas las luces. Cuatro sombras te cazan, y cada una piensa distinto.</p>
+
+      <ul class="sombras" id="lista-sombras"></ul>
+
+      <label class="opcion">Cómo piensa la Estratega
+        <select id="algoritmo">
+          <option value="minimax">Minimax con poda alfa-beta (te supone perfecto)</option>
+          <option value="expectimax">Expectimax (te supone impredecible)</option>
+        </select>
+      </label>
+
+      <button class="boton" id="jugar">Jugar</button>
+      <p class="controles">
+        <kbd>←↑↓→</kbd> o <kbd>WASD</kbd> moverse · desliza en pantallas táctiles<br>
+        <kbd>P</kbd> pausa · <kbd>I</kbd> ver lo que piensa la IA · <kbd>M</kbd> sonido
+      </p>
+    </section>
+
+    <aside class="panel-ia" id="panel-ia" hidden>
+      <h2>Lo que piensa la IA</h2>
+      <ul id="pensamientos"></ul>
+      <p class="nota">Líneas: camino planeado. Celdas tenues: exploradas por A*.</p>
+    </aside>
+
+    <nav class="botones" aria-label="Opciones">
+      <button id="btn-pausa" title="Pausa (P)" aria-label="Pausa">⏸</button>
+      <button id="btn-ia" title="Ver la IA (I)" aria-label="Ver la IA">🧠</button>
+      <button id="btn-sonido" title="Sonido (M)" aria-label="Sonido">🔊</button>
+    </nav>
+  </main>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

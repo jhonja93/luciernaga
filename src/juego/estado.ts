@@ -306,7 +306,7 @@ export class Juego {
           s.modo = this.bengala > 0 ? 'huida' : 'caza';
           return this.elegirSombra(s);
         }
-        p = c.irA(s.celda, lab.salida, s.previa, 'Saliendo de la guarida');
+        p = c.irA(s.celda, lab.salida, s.previa, { motivo: 'saliendo' });
         break;
       case 'regreso':
         if (s.celda === s.inicio) {
@@ -314,7 +314,7 @@ export class Juego {
           s.espera = 1.2;
           return s.celda;
         }
-        p = c.irA(s.celda, s.inicio, s.previa, 'Volviendo a la guarida');
+        p = c.irA(s.celda, s.inicio, s.previa, { motivo: 'volviendo' });
         break;
       case 'huida':
         p = c.huir(s.celda, s.previa, this.jugador.celda, this.azar);

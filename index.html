@@ -15,35 +15,40 @@
 
     <section class="menu" id="menu">
       <h1><span class="chispa" aria-hidden="true"></span>Luciérnaga</h1>
-      <p class="lema">Ilumina el jardín nocturno juntando todas las luces. Cuatro sombras te cazan, y cada una piensa distinto.</p>
+      <p class="lema" data-t="lema">Ilumina el jardín nocturno juntando todas las luces. Cuatro sombras te cazan, y cada una piensa distinto.</p>
 
       <ul class="sombras" id="lista-sombras"></ul>
 
-      <label class="opcion">Cómo piensa la Estratega
+      <label class="opcion"><span data-t="opcionEstratega">Cómo piensa la Estratega</span>
         <select id="algoritmo">
-          <option value="minimax">Minimax con poda alfa-beta (te supone perfecto)</option>
-          <option value="expectimax">Expectimax (te supone impredecible)</option>
+          <option value="minimax" data-t="minimax">Minimax con poda alfa-beta (te supone perfecto)</option>
+          <option value="expectimax" data-t="expectimax">Expectimax (te supone impredecible)</option>
         </select>
       </label>
 
-      <button class="boton" id="jugar">Jugar</button>
-      <p class="controles">
+      <button class="boton" id="jugar" data-t="jugar">Jugar</button>
+      <p class="controles" id="controles">
         <kbd>←↑↓→</kbd> o <kbd>WASD</kbd> moverse · desliza en pantallas táctiles<br>
         <kbd>P</kbd> pausa · <kbd>I</kbd> ver lo que piensa la IA · <kbd>M</kbd> sonido
       </p>
     </section>
 
     <aside class="panel-ia" id="panel-ia" hidden>
-      <h2>Lo que piensa la IA</h2>
+      <h2 data-t="panelTitulo">Lo que piensa la IA</h2>
       <ul id="pensamientos"></ul>
-      <p class="nota">Líneas: camino planeado. Celdas tenues: exploradas por A*.</p>
+      <p class="nota" data-t="panelNota">Líneas: camino planeado. Celdas tenues: exploradas por A*.</p>
     </aside>
 
     <nav class="botones" aria-label="Opciones">
-      <button id="btn-pausa" title="Pausa (P)" aria-label="Pausa">⏸</button>
-      <button id="btn-ia" title="Ver la IA (I)" aria-label="Ver la IA">🧠</button>
-      <button id="btn-sonido" title="Sonido (M)" aria-label="Sonido">🔊</button>
+      <button id="btn-pausa" data-titulo="botonPausa" title="Pausa (P)" aria-label="Pausa (P)">⏸</button>
+      <button id="btn-ia" data-titulo="botonIA" title="Ver la IA (I)" aria-label="Ver la IA (I)">🧠</button>
+      <button id="btn-sonido" data-titulo="botonSonido" title="Sonido (M)" aria-label="Sonido (M)">🔊</button>
     </nav>
+
+    <div class="idiomas" id="idiomas" role="group" aria-label="Idioma" data-titulo="idioma">
+      <button data-idioma="es" lang="es" title="Español">ES</button>
+      <button data-idioma="en" lang="en" title="English">EN</button>
+    </div>
   </main>
   <script type="module" src="/src/main.ts"></script>
 </body>

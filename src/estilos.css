@@ -73,5 +73,18 @@ kbd { padding: .05rem .35rem; border-radius: 5px; background: #1b2557; border: 1
 }
 
 /* El tablero le deja sitio al panel (ver ajustar en main.ts): a la derecha o arriba. */
-.panel-ia.al-lado { max-height: calc(100% - 8rem); }
-.panel-ia.arriba { right: 50%; transform: translateX(50%); height: 196px; }
+.panel-ia.al-lado { max-height: calc(100% - 8.5rem); }
+.panel-ia.arriba { right: 50%; transform: translateX(50%); height: 250px; }
+
+/* ---------- selector de idioma (esquina inferior izquierda) ---------- */
+.idiomas {
+  position: absolute; left: .75rem; bottom: .75rem; display: flex; padding: 3px; gap: 2px;
+  border-radius: 999px; background: rgb(18 26 66 / 85%); border: 1px solid rgb(159 180 255 / 25%);
+}
+.idiomas button {
+  min-width: 2.4rem; height: 2rem; padding: 0 .6rem; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: .8rem; font-weight: 700; letter-spacing: .04em; color: #9aa6d6; background: transparent;
+}
+.idiomas button:hover { color: #e8ecff; }
+.idiomas button[aria-pressed="true"] { color: #1a1d05; background: #d9ff5a; }
+.idiomas button:focus-visible { outline: 2px solid #fff3b0; outline-offset: 2px; }

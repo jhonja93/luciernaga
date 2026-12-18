@@ -1,6 +1,7 @@
 import type { Juego, Sombra } from '../juego/estado';
 import type { Laberinto } from '../juego/laberinto';
 import { PERFILES } from '../ia/sombras';
+import { t as textos } from '../i18n';
 
 // Todo se dibuja con formas generadas en el lienzo: no hay imágenes externas.
 
@@ -44,7 +45,8 @@ export class Dibujo {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.fondo = null;
 
-    const arriba = 56, abajo = 12, borde = 12, separacion = 16;
+    // Franjas libres: arriba el marcador; abajo el selector de idioma y los botones.
+    const arriba = 56, abajo = 58, borde = 12, separacion = 16;
     const celdaPara = (w: number, h: number) => Math.max(8, Math.floor(Math.min(w / lab.ancho, h / lab.alto)));
     // Centra el tablero dentro de un rectángulo.
     const ubicar = (y: number, w: number, h: number) => {
@@ -59,7 +61,8 @@ export class Dibujo {
     }
     const anchoLado = ancho - panel.ancho - separacion - borde;
     const altoArriba = alto - arriba - panel.alto - separacion - abajo;
-    if (celdaPara(anchoLado, alto - arriba - abajo) >= celdaPara(ancho, altoArriba)) {
+    // A un lado se lee mejor: se prefiere salvo que arriba el tablero salga claramente más grande.
+    if (celdaPara(anchoLado, alto - arriba - abajo) * 1.15 >= celdaPara(ancho, altoArriba)) {
       ubicar(arriba, anchoLado, alto - arriba - abajo);
       return 'lado';
     }
@@ -315,12 +318,12 @@ export class Dibujo {
     ctx.font = '600 15px system-ui, sans-serif';
     ctx.textBaseline = 'middle';
     ctx.textAlign = 'left';
-    ctx.fillText(`Puntos ${j.puntos}`, 16, 20);
+    ctx.fillText(textos().puntos(j.puntos), 16, 20);
     ctx.fillStyle = '#9aa6d6';
-    ctx.fillText(`Récord ${j.record}`, 16, 40);
+    ctx.fillText(textos().record(j.record), 16, 40);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#e8ecff';
-    ctx.fillText(`Nivel ${j.nivel + 1} · ${j.lab.nombre}`, w / 2, 20);
+    ctx.fillText(textos().nivel(j.nivel + 1, textos().niveles[j.lab.nombre] ?? j.lab.nombre), w / 2, 20);
     // Vidas: pequeñas luciérnagas.
     ctx.textAlign = 'right';
     for (let k = 0; k < j.vidas; k++) {
@@ -334,13 +337,7 @@ export class Dibujo {
   }
 
   private mensajes(j: Juego, t: number): void {
-    const textos: Partial<Record<typeof j.fase, [string, string]>> = {
-      listo: ['¡Prepárate!', ''],
-      pausa: ['Pausa', 'P para continuar'],
-      nivelCompleto: ['¡Jardín iluminado!', 'Siguiente nivel…'],
-      fin: ['Se apagó la noche', 'Enter para jugar otra vez'],
-    };
-    const m = textos[j.fase];
+    const m = textos().mensajes[j.fase];
     if (!m) return;
     const { ctx } = this;
     // Centrado sobre el tablero (que puede estar corrido si el panel de la IA está abierto).

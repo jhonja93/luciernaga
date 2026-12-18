@@ -4,6 +4,7 @@ import type { Algoritmo } from './ia/adversario';
 import { PERFILES } from './ia/sombras';
 import { Dibujo } from './vista/dibujo';
 import { Sonido } from './vista/sonido';
+import { cambiarIdioma, idiomaInicial, t, type Idioma } from './i18n';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const guardado = {
@@ -26,15 +27,40 @@ let depuracion = false;
 
 // ------------------------------------------------------------ menú
 
-$('lista-sombras').replaceChildren(...ORDEN.map((p) => {
-  const perfil = PERFILES[p];
-  const li = document.createElement('li');
-  li.style.setProperty('--color', perfil.color);
-  li.innerHTML = '<strong></strong> <small></small>';
-  li.querySelector('strong')!.textContent = perfil.nombre;
-  li.querySelector('small')!.textContent = `${perfil.algoritmo}. ${perfil.descripcion}`;
-  return li;
-}));
+function listarSombras(): void {
+  $('lista-sombras').replaceChildren(...ORDEN.map((p) => {
+    const textos = t().sombras[p];
+    const li = document.createElement('li');
+    li.style.setProperty('--color', PERFILES[p].color);
+    li.innerHTML = '<strong></strong> <small></small>';
+    li.querySelector('strong')!.textContent = textos.nombre;
+    li.querySelector('small')!.textContent = `${textos.algoritmo}. ${textos.descripcion}`;
+    return li;
+  }));
+}
+
+// ------------------------------------------------------------ idioma
+
+/** Pone en la página los textos del idioma elegido. */
+function aplicarIdioma(nuevo: Idioma): void {
+  cambiarIdioma(nuevo);
+  guardado.escribir('idioma', nuevo);
+  const textos = t() as unknown as Record<string, string>;
+  document.querySelectorAll<HTMLElement>('[data-t]').forEach((el) => { el.textContent = textos[el.dataset.t!]; });
+  document.querySelectorAll<HTMLElement>('[data-titulo]').forEach((el) => {
+    el.title = textos[el.dataset.titulo!];
+    el.setAttribute('aria-label', textos[el.dataset.titulo!]);
+  });
+  $('controles').innerHTML = t().controles;   // texto fijo nuestro, con <kbd>
+  document.querySelectorAll<HTMLButtonElement>('[data-idioma]').forEach((b) => {
+    b.setAttribute('aria-pressed', String(b.dataset.idioma === nuevo));
+  });
+  listarSombras();
+  if (depuracion) actualizarPanel();
+}
+document.querySelectorAll<HTMLButtonElement>('[data-idioma]').forEach((b) => {
+  b.addEventListener('click', () => aplicarIdioma(b.dataset.idioma as Idioma));
+});
 
 const menu = $('menu');
 function empezar(): void {
@@ -107,9 +133,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && jue
 // ------------------------------------------------------------ pantalla
 
 // Espacio que se reserva para el panel de la IA cuando está abierto.
-const PANEL = { ancho: 330, alto: 196 };
+const PANEL = { ancho: 330, alto: 250 };   // alto: el que usa arriba (ver .panel-ia.arriba)
+let dprDibujado = devicePixelRatio;   // para notar cambios de zoom
 function ajustar(): void {
   const ancho = Math.min(PANEL.ancho, innerWidth - 24);
+  dprDibujado = devicePixelRatio;
   const lugar = dibujo.ajustar(innerWidth, innerHeight, juego.lab, depuracion ? { ancho, alto: PANEL.alto } : undefined);
   const panel = $('panel-ia');
   panel.classList.toggle('al-lado', lugar === 'lado');
@@ -119,16 +147,14 @@ addEventListener('resize', ajustar);
 ajustar();
 
 const pensamientos = $('pensamientos');
-const MODOS = { guarida: 'en la guarida', saliendo: 'saliendo', caza: 'cazando', huida: 'huyendo', regreso: 'volviendo' } as const;
 function actualizarPanel(): void {
   pensamientos.replaceChildren(...juego.sombras.map((s) => {
-    const perfil = PERFILES[s.personalidad];
     const li = document.createElement('li');
-    li.style.setProperty('--color', perfil.color);
+    li.style.setProperty('--color', PERFILES[s.personalidad].color);
     li.innerHTML = '<strong></strong> <span class="modo"></span><br><span class="detalle"></span>';
-    li.querySelector('strong')!.textContent = perfil.nombre;
-    li.querySelector('.modo')!.textContent = `· ${MODOS[s.modo]}`;
-    li.querySelector('.detalle')!.textContent = s.modo === 'guarida' ? '' : (s.pensamiento?.detalle ?? '');
+    li.querySelector('strong')!.textContent = t().sombras[s.personalidad].nombre;
+    li.querySelector('.modo')!.textContent = `· ${t().modos[s.modo]}`;
+    li.querySelector('.detalle')!.textContent = s.modo === 'guarida' || !s.pensamiento ? '' : t().detalle(s.pensamiento.detalle);
     return li;
   }));
 }
@@ -145,7 +171,9 @@ function cuadro(ahora: number): void {
     sonido.reproducir(e);
     if (e === 'fin' || e === 'nivel') guardado.escribir('record', String(juego.record));
   }
-  if (juego.lab !== labDibujado) {   // nuevo nivel: puede cambiar el tamaño
+  // Nuevo nivel (puede cambiar el tamaño) o cambio de zoom / de pantalla, que no
+  // siempre dispara "resize" pero cambia la densidad de píxeles.
+  if (juego.lab !== labDibujado || devicePixelRatio !== dprDibujado) {
     labDibujado = juego.lab;
     ajustar();
   }
@@ -161,3 +189,5 @@ requestAnimationFrame(cuadro);
 
 // Solo en desarrollo: acceso desde la consola para depurar (window.__juego).
 if (import.meta.env.DEV) Object.assign(window, { __juego: juego });
+
+aplicarIdioma(idiomaInicial(guardado.leer('idioma')));

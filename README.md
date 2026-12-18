@@ -13,6 +13,8 @@ Proyecto de la materia **Inteligencia Artificial** (2016), rehecho y terminado e
 | <kbd>I</kbd> | Ver lo que piensa la IA |
 | <kbd>M</kbd> | Sonido |
 
+El juego está en **español e inglés**: se cambia con el selector **ES | EN** de la esquina inferior izquierda. La primera vez usa el idioma del navegador y luego recuerda el elegido.
+
 Hay tres jardines (**Jardín**, **Pantano** y **Bosque**). Con cada nivel, las sombras se vuelven más rápidas, salen antes de la guarida y las bengalas duran menos. Se gana una vida extra a los 10 000 puntos, y el récord se guarda en el navegador.
 
 ## La inteligencia artificial
@@ -58,8 +60,9 @@ src/
   ia/sombras.ts        personalidad de cada sombra
   vista/dibujo.ts      dibujo en canvas (todo generado por código, sin imágenes)
   vista/sonido.ts      efectos sintetizados con Web Audio (sin archivos de audio)
+  i18n.ts              textos en español e inglés
   main.ts              bucle del juego, controles y menú
-test/                  pruebas de los laberintos, la IA y las reglas
+test/                  pruebas de los laberintos, la IA, las reglas y las traducciones
 ```
 
 La lógica del juego no depende de la pantalla: avanza con `actualizar(dt)` y es determinista con una semilla, por eso se puede probar sin navegador.

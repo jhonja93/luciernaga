@@ -58,6 +58,8 @@ function alternarDepuracion(): void {
   depuracion = !depuracion;
   $('panel-ia').hidden = !depuracion;
   $('btn-ia').setAttribute('aria-pressed', String(depuracion));
+  if (depuracion) actualizarPanel();
+  ajustar();
 }
 function alternarSonido(): void {
   sonido.silencio = !sonido.silencio;
@@ -104,8 +106,14 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && jue
 
 // ------------------------------------------------------------ pantalla
 
+// Espacio que se reserva para el panel de la IA cuando está abierto.
+const PANEL = { ancho: 330, alto: 196 };
 function ajustar(): void {
-  dibujo.ajustar(innerWidth, innerHeight, juego.lab);
+  const ancho = Math.min(PANEL.ancho, innerWidth - 24);
+  const lugar = dibujo.ajustar(innerWidth, innerHeight, juego.lab, depuracion ? { ancho, alto: PANEL.alto } : undefined);
+  const panel = $('panel-ia');
+  panel.classList.toggle('al-lado', lugar === 'lado');
+  panel.classList.toggle('arriba', lugar === 'arriba');
 }
 addEventListener('resize', ajustar);
 ajustar();

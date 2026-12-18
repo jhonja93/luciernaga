@@ -30,21 +30,41 @@ export class Dibujo {
     for (let i = 0; i < 90; i++) this.estrellas.push({ x: Math.random(), y: Math.random(), r: Math.random() * 1.2 + 0.3, f: Math.random() * 6 });
   }
 
-  /** Ajusta el lienzo al espacio disponible, dejando lugar para el marcador. */
-  ajustar(ancho: number, alto: number, lab: Laberinto): void {
+  /**
+   * Ajusta el lienzo al espacio disponible, dejando lugar para el marcador y,
+   * si está abierto, para el panel de la IA: a un lado o arriba, según dónde
+   * quede más grande el tablero. Devuelve dónde debe ir el panel.
+   */
+  ajustar(ancho: number, alto: number, lab: Laberinto, panel?: { ancho: number; alto: number }): 'lado' | 'arriba' | null {
     const dpr = window.devicePixelRatio || 1;
     this.lienzo.width = Math.round(ancho * dpr);
     this.lienzo.height = Math.round(alto * dpr);
     this.lienzo.style.width = `${ancho}px`;
     this.lienzo.style.height = `${alto}px`;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const margenArriba = 56;
-    this.celda = Math.max(8, Math.floor(Math.min(ancho / lab.ancho, (alto - margenArriba - 12) / lab.alto)));
-    this.origenX = Math.floor((ancho - this.celda * lab.ancho) / 2);
-    const libre = alto - margenArriba - this.celda * lab.alto;
-    // En vertical, el tablero baja (sobre los botones) y deja arriba lugar para el panel de la IA.
-    this.origenY = margenArriba + (alto > ancho * 1.2 ? Math.max(0, libre - 64) : Math.floor(libre / 2));
     this.fondo = null;
+
+    const arriba = 56, abajo = 12, borde = 12, separacion = 16;
+    const celdaPara = (w: number, h: number) => Math.max(8, Math.floor(Math.min(w / lab.ancho, h / lab.alto)));
+    // Centra el tablero dentro de un rectángulo.
+    const ubicar = (y: number, w: number, h: number) => {
+      this.celda = celdaPara(w, h);
+      this.origenX = Math.floor((w - this.celda * lab.ancho) / 2);
+      this.origenY = y + Math.floor((h - this.celda * lab.alto) / 2);
+    };
+
+    if (!panel) {
+      ubicar(arriba, ancho, alto - arriba - abajo);
+      return null;
+    }
+    const anchoLado = ancho - panel.ancho - separacion - borde;
+    const altoArriba = alto - arriba - panel.alto - separacion - abajo;
+    if (celdaPara(anchoLado, alto - arriba - abajo) >= celdaPara(ancho, altoArriba)) {
+      ubicar(arriba, anchoLado, alto - arriba - abajo);
+      return 'lado';
+    }
+    ubicar(arriba + panel.alto + separacion, ancho, altoArriba);
+    return 'arriba';
   }
 
   dibujar(j: Juego, t: number, depuracion: boolean): void {
@@ -60,7 +80,7 @@ export class Dibujo {
     for (const s of j.sombras) this.sombra(j, s, t);
     this.luciernaga(j, t);
     this.marcador(j, w);
-    this.mensajes(j, w, h, t);
+    this.mensajes(j, t);
   }
 
   // ------------------------------------------------------------ escenario
@@ -313,7 +333,7 @@ export class Dibujo {
     }
   }
 
-  private mensajes(j: Juego, w: number, h: number, t: number): void {
+  private mensajes(j: Juego, t: number): void {
     const textos: Partial<Record<typeof j.fase, [string, string]>> = {
       listo: ['¡Prepárate!', ''],
       pausa: ['Pausa', 'P para continuar'],
@@ -323,18 +343,20 @@ export class Dibujo {
     const m = textos[j.fase];
     if (!m) return;
     const { ctx } = this;
-    h = 2 * (this.origenY + (this.celda * j.lab.alto) / 2);   // centrado sobre el tablero
+    // Centrado sobre el tablero (que puede estar corrido si el panel de la IA está abierto).
+    const x0 = this.origenX, ancho = this.celda * j.lab.ancho, cx = x0 + ancho / 2;
+    const h = 2 * (this.origenY + (this.celda * j.lab.alto) / 2);
     ctx.fillStyle = 'rgba(7, 11, 31, 0.55)';
-    ctx.fillRect(0, h / 2 - 50, w, 100);
+    ctx.fillRect(x0, h / 2 - 50, ancho, 100);
     ctx.textAlign = 'center';
     ctx.fillStyle = '#fff3b0';
     ctx.font = '700 30px system-ui, sans-serif';
-    ctx.fillText(m[0], w / 2, h / 2 - 10);
+    ctx.fillText(m[0], cx, h / 2 - 10);
     if (m[1]) {
       ctx.globalAlpha = 0.6 + 0.4 * Math.sin(t * 4);
       ctx.fillStyle = '#cfd8ff';
       ctx.font = '500 16px system-ui, sans-serif';
-      ctx.fillText(m[1], w / 2, h / 2 + 24);
+      ctx.fillText(m[1], cx, h / 2 + 24);
       ctx.globalAlpha = 1;
     }
   }
